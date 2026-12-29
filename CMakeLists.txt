@@ -1,0 +1,42 @@
+cmake_minimum_required(VERSION 3.18)
+project(ARWPack VERSION 1.1.0 LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+if(NOT UNIX)
+  message(FATAL_ERROR "ARWPack needs POSIX file operations. Use a Linux environment.")
+endif()
+option(ARWPACK_DNG "Include reversible DNG conversion and recovery using LibRaw" ON)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(JXL REQUIRED IMPORTED_TARGET libjxl)
+pkg_check_modules(ZSTD REQUIRED IMPORTED_TARGET libzstd)
+find_package(OpenSSL REQUIRED COMPONENTS Crypto)
+find_package(ZLIB 1.2.9 REQUIRED)
+
+add_library(arwpack_deps INTERFACE)
+target_include_directories(arwpack_deps INTERFACE src)
+target_link_libraries(arwpack_deps INTERFACE PkgConfig::JXL PkgConfig::ZSTD OpenSSL::Crypto ZLIB::ZLIB)
+add_executable(arwpack src/main.cpp src/arw2p.cpp)
+target_compile_options(arwpack PRIVATE -Wall -Wextra -Wpedantic)
+target_link_libraries(arwpack PRIVATE arwpack_deps)
+if(ARWPACK_DNG)
+  pkg_check_modules(LIBRAW REQUIRED IMPORTED_TARGET libraw)
+  target_compile_definitions(arwpack PRIVATE ARWPACK_DNG=1)
+  target_link_libraries(arwpack PRIVATE PkgConfig::LIBRAW)
+endif()
+
+include(CTest)
+if(BUILD_TESTING)
+  find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
+  add_executable(arwpack_fixture tests/fixture.cpp)
+  target_link_libraries(arwpack_fixture PRIVATE arwpack_deps)
+  add_test(NAME lossless_tiles COMMAND ${Python3_EXECUTABLE} -IB
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_roundtrip.py
+    $<TARGET_FILE:arwpack> $<TARGET_FILE:arwpack_fixture>)
+  add_test(NAME compressed_strips COMMAND ${Python3_EXECUTABLE} -IB
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_arw2p.py $<TARGET_FILE:arwpack>
+    ${CMAKE_CURRENT_SOURCE_DIR}/tools/arw2ref.py)
+  set_tests_properties(lossless_tiles compressed_strips PROPERTIES TIMEOUT 600)
+endif()
+install(TARGETS arwpack RUNTIME DESTINATION bin)
