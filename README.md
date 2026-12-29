@@ -27,6 +27,20 @@ ctest --test-dir build --output-on-failure
 
 For an archive-only build, add `-DARWPACK_DNG=OFF` to the first command. To omit the test programs, add `-DBUILD_TESTING=OFF`. Both archive formats work with DNG support disabled.
 
+## Try it without a camera
+
+The default build includes a small generator. Run these commands in a fresh directory containing the build. It creates a deterministic test pattern locally. No sample photo or private metadata is downloaded.
+
+```sh
+./build/arwpack_fixture synthetic.ARW
+./build/arwpack pack synthetic.ARW shot.arwp
+./build/arwpack verify shot.arwp synthetic.ARW
+./build/arwpack unpack shot.arwp recovered.ARW
+cmp synthetic.ARW recovered.ARW
+```
+
+The recovered file must match the generated input exactly. In a Linux release build the pattern occupied 38,562,465 bytes before packing and 30,852,091 bytes after packing. The synthetic TIFF tests the codec. It is not a camera capture or a predictor of compression on real photographs.
+
 ## Try one photograph
 
 ```sh

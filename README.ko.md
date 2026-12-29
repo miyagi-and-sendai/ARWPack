@@ -27,6 +27,20 @@ ctest --test-dir build --output-on-failure
 
 첫 명령에 `-DARWPACK_DNG=OFF`를 붙이면 LibRaw 없이 두 압축 형식을 사용할 수 있습니다. `-DBUILD_TESTING=OFF`를 붙이면 시험 프로그램과 Python 의존성을 생략합니다.
 
+## 카메라 없이 시험하기
+
+기본 빌드에는 시험용 파일 생성기가 들어 있습니다. 아래 명령은 합성 패턴을 컴퓨터에서 직접 만들고 압축한 뒤 복원합니다. 실제 사진이나 촬영 정보가 필요하지 않습니다. 같은 이름의 출력 파일이 없는 곳에서 실행해 주세요.
+
+```sh
+./build/arwpack_fixture synthetic.ARW
+./build/arwpack pack synthetic.ARW shot.arwp
+./build/arwpack verify shot.arwp synthetic.ARW
+./build/arwpack unpack shot.arwp recovered.ARW
+cmp synthetic.ARW recovered.ARW
+```
+
+복원이 정확하면 `cmp`가 아무 메시지 없이 끝납니다. 리눅스 빌드에서 합성 파일은 38,562,465바이트에서 30,852,091바이트로 줄었습니다. 코덱 검사에 쓰는 합성 TIFF이므로 실제 카메라 사진의 예상 절감률과는 차이가 있습니다.
+
 ## 사진 한 장 압축하기
 
 ```sh
