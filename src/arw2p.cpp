@@ -39,8 +39,8 @@ struct Layout2 {
         w = sub.get(256);
         h = sub.get(257);
         auto bits = sub.get(258);
-        need((w == 7040 && h == 4688 && bits == 14) ||
-                 (w == 6048 && h == 4024 && (bits == 14 || bits == 12)) ||
+        const bool dual_depth = (w == 7040 && h == 4688) || (w == 6048 && h == 4024);
+        need((dual_depth && (bits == 14 || bits == 12)) ||
                  (w == 5504 && h == 3672 && bits == 12),
              "unsupported geometry");
         off = sub.get(273);

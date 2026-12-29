@@ -45,7 +45,8 @@ def unpack(data):
     main = fields(unpack_from('<I', prefix, 4)[0])
     s = fields(main[330])
     w, h = s[256], s[257]
-    guard((w,h,s[258]) in ((6048,4024,12),(6048,4024,14),(5504,3672,12),(7040,4688,14)))
+    guard((w,h,s[258]) in ((5504,3672,12), (6048,4024,12), (6048,4024,14),
+                            (7040,4688,12), (7040,4688,14)))
     guard(s[259] == 32767 and s[262] == 32803 and s[273] == len(prefix) and
           s[279] == w*h and len(prefix) + w*h + len(suffix) == size)
     # 416 separate rANS tables with a 15-bit total each.
