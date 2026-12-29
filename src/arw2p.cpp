@@ -39,7 +39,8 @@ struct Layout2 {
         w = sub.get(256);
         h = sub.get(257);
         auto bits = sub.get(258);
-        need((w == 6048 && h == 4024 && (bits == 14 || bits == 12)) ||
+        need((w == 7040 && h == 4688 && bits == 14) ||
+                 (w == 6048 && h == 4024 && (bits == 14 || bits == 12)) ||
                  (w == 5504 && h == 3672 && bits == 12),
              "unsupported geometry");
         off = sub.get(273);
@@ -90,14 +91,14 @@ inline int whichshift(int v) {
     return std::min(4, std::max(0, int(std::bit_width(unsigned(v))) - 7));
 }
 struct Line {
-    std::array<int, 3026> x{}, err{}, shift{};
-    Line() {
-        x.fill(512);
-        err.fill(18);
-    }
+    std::vector<int> x, err, shift;
+    // One parity has half the samples, one right neighbour and one shift per block.
+    explicit Line(unsigned width) : x(width / 2 + 1, 512), err(width / 2, 18), shift(width / 32) {}
 };
 struct Writer {
-    EntropyOut entropy{NCTX, 6048u * 4024u};
+    EntropyOut entropy;
+    // Each 16-byte block emits at most 20 symbols, including the extrema positions.
+    explicit Writer(const Layout2 &layout) : entropy(NCTX, layout.len / 16 * 20) {}
     inline int sym(int ctx, int v, int limit) {
         need(0 <= ctx && ctx < NCTX && v >= 0 && v <= limit && limit < 16384, "write bounds");
         entropy.write(ctx, v);
@@ -116,7 +117,7 @@ struct Reader {
 };
 template <bool write, typename Codec>
 void transform(Codec &io, const Layout2 &layout, const u8 *input, u8 *output) {
-    std::array<Line, 4> lines;
+    std::vector<Line> lines(4, Line(layout.w));
     for (int y = 0; y < int(layout.h); y++) {
         int left[2] = {512, 512}, diag[2] = {512, 512}, le[2] = {18, 18}, prevshift[2] = {0, 0};
         // Even/odd lines and the two block parities keep four independent predictors.
@@ -134,7 +135,7 @@ void transform(Codec &io, const Layout2 &layout, const u8 *input, u8 *output) {
                 sh = (hi < lo || ih == il) ? 5 : whichshift(hi - lo);
             }
             int prev = prevshift[j];
-            int &above = line.shift[start];
+            int &above = line.shift[block >> 1];
             sh = io.sym(prev * 5 + above, sh, 5);
             // Preserve noncanonical extrema verbatim. No pixel reconstruction here.
             if (sh == 5) {
@@ -236,7 +237,7 @@ Bytes pack(View b) {
     append(out, hash);
     chunk(out, deflate_block(b.first(lay.off), 6));
     chunk(out, deflate_block(b.subspan(lay.off + lay.len), 6));
-    Writer w;
+    Writer w(lay);
     transform<true>(w, lay, b.data(), nullptr);
     w.entropy.finish(out, deflate_block, 6);
     return out;

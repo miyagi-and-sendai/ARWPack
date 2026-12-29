@@ -29,7 +29,7 @@ Each bin spans two percentage points. Dashed lines mark the total space saved pe
 | RX100 VII · ARW2 | 963 | 20.12 → 16.17 | 19.64% | 21.66% | 9.11–27.97% |
 | **Total** | **19,835** | **601.37 → 454.96** | **24.35%** | **23.76%** | **11.05–34.98%** |
 
-Of 19,953 distinct ARWs evaluated, 118 used unsupported layouts. Counting those at their original size gives **24.19%** overall savings (605.17 GB → 458.76 GB). One ARW with a prior read warning and all DNGs were excluded before testing.
+Of 19,953 distinct ARWs evaluated, 118 used layouts unsupported at the time of the benchmark. Counting those at their original size gives **24.19%** overall savings (605.17 GB → 458.76 GB). One ARW with a prior read warning and all DNGs were excluded before testing.
 
 Each source SHA-256 counts once. Recovery checks compared the original length and SHA-256. The measurements combine 7,480 previously verified archives with additional in-memory round trips at default settings. Bytes saved = 100 × (1 − total archive bytes / total ARW bytes). The median and central 80% range use individual percentage savings with linear interpolation. GB means 10⁹ bytes. Content, settings and embedded JPEGs affect the result.
 
@@ -42,6 +42,8 @@ Run `./build/arwpack input.ARW` after building. It writes `input.arwp` beside th
 | Sony α7C II, 14-bit Lossless Compressed L, supported tiled layout | `.arwp` | Restore the ARW before editing |
 | Sony ARW2, supported 12- or 14-bit strip layouts | `.arwp` | Restore the camera's original packed bits |
 | The supported α7C II lossless layout with LibRaw enabled | `.dng` | Edit a separate copy or keep edits in a sidecar |
+
+For **α7C II Compressed RAW** (7040 × 4688, 14-bit ARW2), use ARWPack **1.3 or later** to pack, preview and restore. Earlier versions reject this layout. The archive format is unchanged. Run `./build/arwpack test input.ARW` to measure savings without writing a file.
 
 **Keep a separate original backup.** This is an experimental archive format. ARW2P preserves every byte the camera recorded. It cannot recover information discarded by the camera's own lossy encoding. Recovery covers file contents. File names, permissions, timestamps, catalogs and external sidecars need separate backups.
 
@@ -124,4 +126,4 @@ python3 -IB tools/arw2ref.py shot.arw2p recovered.ARW
 
 The archives retain private EXIF data and previews. They are not encrypted. Keep them private unless you intend to share the entire original.
 
-The tests generate deterministic synthetic data for the lossless tiled layout and all three supported ARW2 geometries. They cover byte recovery, damaged archives, refusing occupied destinations, and independent ARW2P decoding. DNG conversion also requires a compatible camera file for an end-to-end test.
+The tests generate deterministic synthetic data for the lossless tiled layout and all supported ARW2 layouts. They cover byte recovery, damaged archives, refusing occupied destinations, and independent ARW2P decoding. DNG conversion also requires a compatible camera file for an end-to-end test.

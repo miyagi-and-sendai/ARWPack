@@ -20,7 +20,7 @@ See [archive.hpp](../src/archive.hpp), [sony.hpp](../src/sony.hpp), [predict.hpp
 
 ## ARW2P v1
 
-The ARW2 input is a little-endian TIFF with a single supported raw strip. The SubIFD must have compression 32767, CFA photometric interpretation 32803 and one byte per raw sample in the packed strip. The accepted (width, height, bits) triples are (6048, 4024, 12), (6048, 4024, 14) and (5504, 3672, 12).
+The ARW2 input is a little-endian TIFF with a single supported raw strip. The SubIFD must have compression 32767, CFA photometric interpretation 32803 and one byte per raw sample in the packed strip. The accepted (width, height, bits) triples are (5504, 3672, 12), (6048, 4024, 12), (6048, 4024, 14) and (7040, 4688, 14). The last layout requires the CLI or reference reader from version 1.3 or later. Dimensions refer to the stored strip, including padding.
 
 | Offset | Contents |
 | --- | --- |

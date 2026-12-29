@@ -1,4 +1,4 @@
-"""Synthetic ARW2 strips for all three supported layouts, without a camera."""
+"""Synthetic ARW2 strips for every supported layout, without a camera."""
 from hashlib import sha256
 from os import environ
 from pathlib import Path
@@ -156,7 +156,18 @@ def check_case(folder, shape, deep=False):
     require(not missing.exists() and not list(folder.glob('.arwpack-*')), 'unexpected output')
 
 
+def reject_unverified_depth(folder):
+    # A matching strip length alone does not qualify a new bit depth.
+    src = folder / 'unverified.ARW'
+    src.write_bytes(synthetic(7040, 4688, 12, b'', 1))
+    run(tool, 'pack', src, ok=False)
+    require(not src.with_suffix('.arwp').exists(), 'unverified bit depth was accepted')
+
+
 with TemporaryDirectory(prefix='arw2p-test-') as tmp:
-    for i, geometry in enumerate(((5504, 3672, 12), (6048, 4024, 12), (6048, 4024, 14))):
-        check_case(Path(tmp), geometry, deep=(i == 0))
+    for geometry in ((5504, 3672, 12), (6048, 4024, 12), (6048, 4024, 14), (7040, 4688, 14)):
+        folder = Path(tmp) / '-'.join(map(str, geometry))
+        folder.mkdir()
+        check_case(folder, geometry, deep=geometry[0] in (5504, 7040))
+    reject_unverified_depth(Path(tmp))
     print('Verified all strip layouts, SHA-256, independent recovery and file handling.')
