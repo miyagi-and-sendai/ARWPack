@@ -30,7 +30,6 @@ inline Bytes inflate_block(View in, size_t limit) {
     out.resize(n);
     return out;
 }
-constexpr u8 MAGIC[8] = {'A', 'R', 'W', '2', 'P', 1, 13, 10};
 constexpr int NCTX = 416;
 struct Layout2 {
     unsigned w, h, off, len;
@@ -242,10 +241,15 @@ Bytes pack(View b) {
     w.entropy.finish(out, deflate_block, 6);
     return out;
 }
-Bytes unpack(View b) {
-    Cursor cur{b};
-    auto hdr = cur.take(8);
-    need(std::equal(hdr.begin(), hdr.end(), MAGIC), "wrong file type");
+namespace {
+struct StripHeader {
+    u32 orig;
+    View expected;
+    Bytes prefix, tail;
+    Layout2 layout;
+};
+StripHeader read_strip_header(Cursor &cur) {
+    need(same(cur.take(sizeof MAGIC), MAGIC), "wrong file type");
     auto n = cur.take32();
     need(n <= MAX_SIZE && n > 20000000, "bad length");
     const auto expected = cur.take(32);
@@ -253,6 +257,17 @@ Bytes unpack(View b) {
     auto tail = inflate_block(unchunk(cur), 1u << 20);
     Layout2 lay(prefix, n);
     need(prefix.size() == lay.off && lay.off + lay.len + tail.size() == n, "invalid lengths");
+    need(cur.remaining() >= 12, "truncated ARW2P stream");
+    return {n, expected, std::move(prefix), std::move(tail), lay};
+}
+} // namespace
+Bytes preview_prefix(View b) {
+    Cursor cur{b};
+    return read_strip_header(cur).prefix;
+}
+Bytes unpack(View b) {
+    Cursor cur{b};
+    auto [n, expected, prefix, tail, lay] = read_strip_header(cur);
     Bytes out = std::move(prefix);
     out.resize(n);
     std::copy(tail.begin(), tail.end(), out.begin() + lay.off + lay.len);

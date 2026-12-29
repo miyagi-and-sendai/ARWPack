@@ -2,6 +2,8 @@
 
 The file formats have their own versions, independent of the CLI version. All multibyte integers below use little-endian order. The decoders limit inputs and recovered files to 128 MiB. For a longer description in Korean, see [FORMAT.md](FORMAT.md).
 
+Starting with CLI 1.2, both encodings use `.arwp` by default. The first eight bytes identify the decoder. Older `.arw2p` paths still work. Both on-disk formats retain their original version and byte layout.
+
 ## ARWPack v1
 
 The accepted Sony tile layout has a 7168 × 5120 raw TIFF extent, 14 bits per sample and 140 tiles of 512 × 512. The encoder checks the ordering, offsets, lengths, padding and lossless JPEG coding. Four active planes are stored at 3520 × 2344 each. The decoder rebuilds the original lossless JPEG stream and all non-sensor bytes.

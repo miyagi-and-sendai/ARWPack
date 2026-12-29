@@ -179,7 +179,15 @@ inline Bytes encode_archive(View src, Profile &profile, int effort = 7) {
     need(result.size() <= MAX_SIZE, "archive too large");
     return result;
 }
-inline Bytes decode_archive(View packed) {
+struct TileHeader {
+    size_t orig;
+    View expected;
+    Huff huffman;
+    Aux aux;
+    Layout layout;
+    View pixels;
+};
+inline TileHeader read_tile_header(View packed) {
     need(packed.size() <= MAX_SIZE && packed.size() >= 176, "unsupported archive length");
     auto body = packed.first(packed.size() - 32);
     need(same(digest(body), packed.last(32)), "archive SHA-256 mismatch");
@@ -194,8 +202,12 @@ inline Bytes decode_archive(View packed) {
     Layout l(aux.prefix, orig);
     need(aux.prefix.size() == l.start && orig - aux.tail.size() == l.end,
          "inconsistent image layout");
+    return {orig, expected, h, std::move(aux), l, in.take(in.remaining())};
+}
+inline Bytes decode_archive(View packed) {
+    auto [orig, expected, h, aux, l, pixels] = read_tile_header(packed);
     Frame frame;
-    decode_pixels(in.take(in.remaining()), frame);
+    decode_pixels(pixels, frame);
     Bytes out = std::move(aux.prefix);
     out.reserve(orig);
     to_jpeg(out, l, h, frame);

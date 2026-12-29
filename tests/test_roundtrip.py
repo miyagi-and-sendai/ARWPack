@@ -28,6 +28,18 @@ with TemporaryDirectory(prefix="arwpack-ci-") as d:
     check(original_hash.encode() in call("test", src), "missing original digest")
     check(len(list(root.iterdir())) == 1, "dry run wrote files")
     call("pack", src, result)
+    automatic = src.with_suffix(".arwp")
+    check(b".arwp" in call(src), "automatic name was not reported")
+    check(automatic.read_bytes() == result.read_bytes(), "default archive differs")
+    call("verify", automatic, src)
+    check(call("preview", automatic, "-", expect=False) == b"", "fixture has no camera JPEG")
+    call(src, expect=False)
+    call("pack", src, expect=False)
+    call(src, root / "second.ARW", expect=False)
+    call(src, root / "wrong.arw2p", expect=False)
+    check(not (root / "second.ARW").exists() and not (root / "wrong.arw2p").exists(),
+          "invalid output suffix accepted")
+    check(automatic.read_bytes() == result.read_bytes(), "automatic destination replaced")
     check(result.stat().st_size < src.stat().st_size, "ineffective archive")
     check(result.stat().st_mode & 0o077 == 0, "unexpected output mode")
     check(sha(result).encode() in call("verify", result, src), "archive digest")
@@ -62,6 +74,13 @@ with TemporaryDirectory(prefix="arwpack-ci-") as d:
         data[pos:pos+4] = header
     invalid = root / "truncated.ARW"
     invalid.write_bytes(b"invalid raw")
+    call(invalid, expect=False)
+    for header in (b"A", b"ARW2P", b"ARWPACK!", b"UNKNOWN!"):
+        bad.write_bytes(header)
+        check(not call("preview", bad, "-", expect=False), "invalid preview emitted data")
+        call("verify", bad, expect=False)
+        call("unpack", bad, dest, expect=False)
+        check(not dest.exists(), "invalid header became output")
     call("verify", result, invalid, expect=False)
     call("pack", invalid, root / "invalid.arwp", expect=False)
     if b"dng-test" in call("--help"):

@@ -1,6 +1,7 @@
 // POSIX command line tool. All formats are validated before any output is created.
 #include "archive.hpp"
 #include "arw2p.hpp"
+#include "preview.hpp"
 #ifdef ARWPACK_DNG
 #include "dng.hpp"
 #endif
@@ -125,21 +126,31 @@ std::string hexhash(View x) {
     }
     return s;
 }
+// Both encodings share the .arwp extension. The on-disk signatures are unchanged.
+bool is_strip_archive(View bytes) {
+    static_assert(sizeof MAGIC == sizeof arw2::MAGIC);
+    need(bytes.size() >= sizeof MAGIC, "truncated archive header");
+    const auto header = bytes.first(sizeof MAGIC);
+    if (same(header, arw2::MAGIC))
+        return true;
+    need(same(header, MAGIC), "unrecognized ARWPack archive header");
+    return false;
+}
 void help() {
-    std::cout << "ARWPack 1.1.0 | reversible archives for supported Sony ARWs\n"
+    std::cout << "ARWPack " ARWPACK_VERSION " | reversible archives for supported Sony ARWs\n"
+                 "  arwpack input.ARW [output.arwp] [--max]  default: input.arwp beside input\n"
+                 "  arwpack pack input.ARW [output.arwp] [--max]\n"
                  "  arwpack test input.ARW [--max]       in-memory round trip, no output file\n"
-                 "  arwpack pack input.ARW output.arwp [--max]    lossless L tiles\n"
-                 "  arwpack pack input.ARW output.arw2p           ARW2 strips\n"
+                 "  arwpack verify input.arwp [source.ARW]\n"
+                 "  arwpack unpack input.arwp restored.ARW\n"
+                 "  arwpack preview input.arwp -         embedded JPEG to stdout, no RAW file\n"
 #ifdef ARWPACK_DNG
                  "  arwpack dng-test input.ARW [--max]   in-memory round trip, no output file\n"
                  "  arwpack dng input.ARW output.dng [--max]\n"
                  "  arwpack verify input.dng [source.ARW]\n"
                  "  arwpack unpack input.dng restored.ARW\n"
 #endif
-                 "  arwpack verify input.arwp [source.ARW]\n"
-                 "  arwpack unpack input.arwp restored.ARW\n"
-                 "  arwpack verify input.arw2p [source.ARW]\n"
-                 "  arwpack unpack input.arw2p restored.ARW\n"
+                 "Auto-detects tiles and strips. Legacy .arw2p is supported. --max is for lossless L.\n"
                  "Never removes or replaces a source or an existing destination.\n";
 }
 void report(View src, View arch) {
@@ -157,11 +168,12 @@ int main(int argc, char **argv) try {
         return argc < 2 ? 2 : 0;
     }
     if (std::string_view(argv[1]) == "--version") {
-        std::cout << "ARWPack 1.1.0, ARWPack v1 and ARW2P v1\n";
+        std::cout << "ARWPack " ARWPACK_VERSION ", ARWPack v1 and ARW2P v1\n";
         return 0;
     }
-    std::string cmd = argv[1];
-    bool max = argc > 3 && std::string_view(argv[argc - 1]) == "--max";
+    const bool shorthand = ext(argv[1]) == ".arw";
+    const std::string_view cmd = shorthand ? "pack" : argv[1];
+    const bool max = argc > (shorthand ? 2 : 3) && std::string_view(argv[argc - 1]) == "--max";
     if (max)
         --argc;
 #ifdef ARWPACK_DNG
@@ -184,11 +196,19 @@ int main(int argc, char **argv) try {
         return 0;
     }
 #endif
-    if ((cmd == "pack" && argc == 4) || (cmd == "test" && argc == 3)) {
-        expect(argv[2], ".arw");
-        if (cmd == "pack")
-            must_be_new(argv[3]);
-        const auto original = load(argv[2]);
+    const int first = shorthand ? 1 : 2;
+    const int count = argc - first;
+    if ((cmd == "pack" && (count == 1 || count == 2)) || (cmd == "test" && count == 1)) {
+        const Path input = argv[first];
+        expect(input, ".arw");
+        Path output;
+        if (cmd == "pack") {
+            output = count == 2 ? Path(argv[first + 1]) : Path(input).replace_extension(".arwp");
+            if (ext(output) != ".arw2p")
+                expect(output, ".arwp");
+            must_be_new(output);
+        }
+        const auto original = load(input);
         need(u32le(original, 0) == 0x002a4949u, "expected little-endian Sony TIFF");
         Layout::IFD primary{original, u32le(original, 4)};
         Layout::IFD raw{original, primary.get(330)};
@@ -196,22 +216,35 @@ int main(int argc, char **argv) try {
         need(compression == 7 || compression == 32767, "unsupported RAW compression");
         const bool strip = compression == 32767;
         need(!strip || !max, "--max only applies to lossless L files");
-        if (cmd == "pack")
-            expect(argv[3], strip ? ".arw2p" : ".arwp");
+        need(strip || ext(output) != ".arw2p", "use .arwp for lossless L files");
         Profile p;
         auto result = strip ? arw2::pack(original) : encode_archive(original, p, max ? 9 : 7);
         auto restored = strip ? arw2::unpack(result) : decode_archive(result);
         need(restored == original, "trial restoration differs from input");
         if (cmd == "pack") {
             need(result.size() < original.size(), "compression made file larger, no output");
-            publish(argv[3], result);
+            publish(output, result);
         }
-        std::cout << "Archive format  " << (strip ? "ARW2P v1 (.arw2p)" : "ARWPack v1 (.arwp)")
-                  << "\n";
+        std::cout << "Archive format  " << (strip ? "ARW2P v1" : "ARWPack v1")
+                  << " (" << (output.empty() ? ".arwp" : ext(output)) << ")\n";
+        if (!output.empty())
+            std::cout << "Output          " << output << "\n";
         report(original, result);
         std::cout << "Verified        byte-for-byte with source\n";
         if (!strip)
             std::cout << "JPEG previews   " << p.previews << " (reversible)\n";
+        return 0;
+    }
+    if (!max && cmd == "preview" && argc == 4 && std::string_view(argv[3]) == "-") {
+        need(!isatty(STDOUT_FILENO), "pipe the preview to a JPEG viewer");
+        if (ext(argv[2]) != ".arw2p")
+            expect(argv[2], ".arwp");
+        const auto arc = load(argv[2]);
+        const auto prefix = is_strip_archive(arc) ? arw2::preview_prefix(arc)
+                                                  : read_tile_header(arc).aux.prefix;
+        const auto jpeg = camera_preview(prefix);
+        std::cout.write(reinterpret_cast<const char *>(jpeg.data()), std::streamsize(jpeg.size()));
+        need(bool(std::cout.flush()), "preview write failed");
         return 0;
     }
     if (!max && ((cmd == "verify" && (argc == 3 || argc == 4)) || (cmd == "unpack" && argc == 4))) {
@@ -219,8 +252,7 @@ int main(int argc, char **argv) try {
 #ifdef ARWPACK_DNG
         dng_input = ext(argv[2]) == ".dng";
 #endif
-        const bool strip_input = ext(argv[2]) == ".arw2p";
-        if (!dng_input && !strip_input)
+        if (!dng_input && ext(argv[2]) != ".arw2p")
             expect(argv[2], ".arwp");
         if (argc == 4)
             expect(argv[3], ".arw");
@@ -233,7 +265,7 @@ int main(int argc, char **argv) try {
             result = ap::dng::restore(arc);
         else
 #endif
-            result = strip_input ? arw2::unpack(arc) : decode_archive(arc);
+            result = is_strip_archive(arc) ? arw2::unpack(arc) : decode_archive(arc);
         if (cmd == "verify" && argc == 4)
             need(load(argv[3]) == result, "source file does not match this archive");
         if (cmd == "unpack")

@@ -42,15 +42,30 @@ def block(seed):
     return data.to_bytes(16, 'little')
 
 
-def synthetic(w, h, bits, tail):
+def tiny_jpeg():
+    # One constant 8x8 block, with a DC symbol of zero and an AC end marker.
+    def segment(tag, content):
+        return bytes((255, tag)) + pack('>H', len(content) + 2) + content
+    table = b'\x01' + bytes(16)
+    return (b'\xff\xd8' + segment(219, b'\0' + bytes([1])*64)
+            + segment(192, bytes((8, 0, 8, 0, 8, 1, 1, 17, 0)))
+            + segment(196, b'\0' + table + b'\x10' + table)
+            + segment(218, bytes((1, 1, 0, 0, 63, 0))) + b'\x3f\xff\xd9')
+
+
+def synthetic(w, h, bits, tail, orientation):
     prefix = bytearray(2048)
-    pack_into('<2sHIH', prefix, 0, b'II', 42, 8, 1)
-    pack_into('<HHII', prefix, 10, 330, 4, 1, 32)
+    pack_into('<2sHIH', prefix, 0, b'II', 42, 8, 4)
+    pack_into('<HHII', prefix, 10, 274, 3, 1, orientation)
+    pack_into('<HHII', prefix, 22, 330, 4, 1, 80)
+    pack_into('<HHII', prefix, 34, 513, 4, 1, 1024)
+    pack_into('<HHII', prefix, 46, 514, 4, 1, len(tiny_jpeg()))
+    prefix[1024:1024+len(tiny_jpeg())] = tiny_jpeg()
     fields = [(256, w), (257, h), (258, bits), (259, 32767),
               (262, 32803), (273, len(prefix)), (279, w * h)]
-    pack_into('<H', prefix, 32, len(fields))
+    pack_into('<H', prefix, 80, len(fields))
     for j, (tag, value) in enumerate(fields):
-        pack_into('<HHII', prefix, 34 + 12*j, tag, 4 if value >= 65536 else 3, 1, value)
+        pack_into('<HHII', prefix, 82 + 12*j, tag, 4 if value >= 65536 else 3, 1, value)
     chunk = b''.join(block(seed) for seed in range(128))
     n, remainder = divmod(w*h, len(chunk))
     return bytes(prefix) + chunk*n + chunk[:remainder] + tail
@@ -61,17 +76,35 @@ def check_case(folder, shape, deep=False):
     src = folder / (name + ' 입력.ARW')
     out = folder / (name + ' 보관.arw2p')
     dst = folder / (name + ' 복원.ARW')
-    data = synthetic(*shape, b'' if deep else b'preserved tail')
+    data = synthetic(*shape, b'' if deep else b'preserved tail', 6 if deep else 1)
     src.write_bytes(data)
     expect = sha256(data).digest()
-    require(b'.arw2p' in run(tool, 'test', src), 'wrong format detection')
-    require(not out.exists(), 'test wrote an archive')
-    run(tool, 'pack', src, out)
+    automatic = src.with_suffix('.arwp')
+    report = run(tool, 'test', src)
+    require(b'ARW2P v1 (.arwp)' in report, 'wrong format detection')
+    require(not automatic.exists() and not out.exists(), 'test wrote an archive')
+    if deep:
+        run(tool, src)
+    else:
+        run(tool, 'pack', src)
+    require(automatic.exists(), 'missing default output')
+    run(tool, 'pack', src, out)  # old scripts still work
     encoded = out.read_bytes()
+    require(automatic.read_bytes() == encoded, 'legacy encoding changed')
+    jpeg = run(tool, 'preview', automatic, '-')
+    require(jpeg == run(tool, 'preview', out, '-'), 'legacy preview differs')
+    if deep:
+        require(jpeg[2:12] == b'\xff\xe1\x00\x22Exif\x00\x00' and jpeg[30:32] == b'\x06\x00',
+                'preview orientation')
+        jpeg = jpeg[:2] + jpeg[38:]
+    require(jpeg == tiny_jpeg(), 'changed camera JPEG')
+    run(tool, 'verify', automatic, src)
+    run(tool, src, ok=False)
+    require(automatic.read_bytes() == encoded, 'auto output modified')
     require(encoded[:8] == b'ARW2P\x01\r\n' and encoded[12:44] == expect, 'header mismatch')
     require(len(encoded) < len(data), 'expected smaller archive')
     require(expect.hex().encode() in run(tool, 'verify', out, src), 'digest mismatch')
-    run(tool, 'unpack', out, dst)
+    run(tool, 'unpack', automatic if deep else out, dst)
     require(dst.read_bytes() == data and dst.stat().st_mode & 0o077 == 0, 'restored bytes or mode')
     run(tool, 'unpack', out, src, ok=False)
     run(tool, 'pack', src, out, ok=False)
@@ -79,7 +112,7 @@ def check_case(folder, shape, deep=False):
     if not deep:
         return
     ref = folder / 'reference.ARW'
-    run(sys.executable, '-IB', reference, out, ref)
+    run(sys.executable, '-IB', reference, automatic, ref)
     require(ref.read_bytes() == data, 'independent decoder mismatch')
     run(sys.executable, '-IB', reference, out, ref, ok=False)
     bad = folder / 'corrupt.arw2p'
@@ -90,7 +123,15 @@ def check_case(folder, shape, deep=False):
         run(tool, 'unpack', bad, missing, ok=False)
         require(not missing.exists(), 'invalid archive created output')
     run(sys.executable, '-IB', reference, bad, missing, ok=False)
-    run(tool, 'pack', src, folder/'wrong.arwp', ok=False)
+    for command, stem in (([], 'custom.name'), (['pack'], 'explicit')):
+        new = folder / (stem + '.arwp')
+        run(tool, *command, src, new)
+        require(new.read_bytes() == encoded, 'explicit archive differs')
+        run(tool, *command, src, new, ok=False)
+    damaged = folder / 'broken.arwp'
+    damaged.write_bytes(encoded[:-1])
+    run(tool, 'unpack', damaged, missing, ok=False)
+    run(tool, src, '--max', ok=False)
     run(tool, 'test', src, '--max', ok=False)
     require(not missing.exists() and not list(folder.glob('.arwpack-*')), 'unexpected output')
 

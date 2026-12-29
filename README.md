@@ -1,15 +1,42 @@
 # ARWPack
 
-**Reversible compression for selected Sony ARW files.** Pack one capture, verify it, and recover the original file byte for byte, including its embedded previews and metadata.
+**[한국어 사용법과 압축 통계](README.ko.md)** · [English guide](#english-guide) · [Format reference](docs/FORMATS.md)
 
-[한국어 안내](README.ko.md) · [Format notes](docs/FORMATS.md) · [상세 형식 설명](docs/FORMAT.md)
+소니 ARW를 더 작게 보관하고, 필요할 때 원래 파일을 그대로 복원합니다. 촬영 방식을 자동으로 인식해 두 방식 모두 `.arwp`로 저장합니다.
 
-Run `arwpack test` first. It tries an in-memory round trip, identifies the archive format and reports the exact size change for your input. It writes no output file. Savings vary with the camera, scene and embedded previews.
+**사진 7,480장 실측**에서 원본 295.41 GB가 218.89 GB로 줄어 **25.90%**를 절약했습니다. [한글 설명에서 모델별 결과와 사용법 보기 →](README.ko.md)
+
+```sh
+./build/arwpack input.ARW
+./build/arwpack verify input.arwp input.ARW
+./build/arwpack unpack input.arwp recovered.ARW
+```
+
+Reversible storage for supported Sony ARWs. Both camera layouts use the same `.arwp` extension. The original file, embedded previews and metadata can be recovered byte for byte.
+
+## Compression on 7,480 real photographs
+
+The verified archives used **218.89 GB** for **295.41 GB** of ARW files, saving **76.52 GB (25.90%)**.
+
+| Camera · mode | Files | ARW → archive (GB) | Bytes saved | Median per file | P10–P90 |
+|:--|--:|--:|--:|--:|--:|
+| α7C II · Lossless L | 6,324 | 267.90 → 196.62 | 26.61% | 26.58% | 17.50–34.45% |
+| α6400 · ARW2 | 831 | 20.72 → 16.77 | 19.06% | 15.39% | 8.90–33.29% |
+| RX100 VII · ARW2 | 325 | 6.79 → 5.50 | 18.94% | 21.21% | 8.71–28.16% |
+| **Total** | **7,480** | **295.41 → 218.89** | **25.90%** | **25.79%** | **16.56–34.07%** |
+
+This sample covers successfully verified archives and contains mostly Lossless L images. It excludes other recording modes and unsupported files.
+
+Each source SHA-256 counts once. Recovery checks compared the original length and SHA-256. Bytes saved = 100 × (1 − total archive bytes / total ARW bytes). The median and central 80% range use individual percentage savings with linear interpolation. GB means 10⁹ bytes. Content, settings and embedded JPEGs affect the result.
+
+## English guide
+
+Run `./build/arwpack input.ARW` after building. It writes `input.arwp` beside the source and reports the size change. Use `test` for a comparison without saving a file.
 
 | Camera input | Archive | How to use it |
 | --- | --- | --- |
 | Sony α7C II, 14-bit Lossless Compressed L, supported tiled layout | `.arwp` | Restore the ARW before editing |
-| Sony ARW2, supported 12- or 14-bit strip layouts | `.arw2p` | Restore the camera's original packed bits |
+| Sony ARW2, supported 12- or 14-bit strip layouts | `.arwp` | Restore the camera's original packed bits |
 | The supported α7C II lossless layout with LibRaw enabled | `.dng` | Edit a separate copy or keep edits in a sidecar |
 
 **Keep a separate original backup.** This is an experimental archive format. ARW2P preserves every byte the camera recorded. It cannot recover information discarded by the camera's own lossy encoding. Recovery covers file contents. File names, permissions, timestamps, catalogs and external sidecars need separate backups.
@@ -41,34 +68,33 @@ cmp synthetic.ARW recovered.ARW
 
 The recovered file must match the generated input exactly. In a Linux release build the pattern occupied 38,562,465 bytes before packing and 30,852,091 bytes after packing. The synthetic TIFF tests the codec. It is not a camera capture or a predictor of compression on real photographs.
 
-## Try one photograph
+## Pack and verify one photograph
+
+The first command only measures compression. The second creates the archive. Choose unused output names.
 
 ```sh
 ./build/arwpack test input.ARW
-```
-
-Use the extension reported by the test. For the tiled layout, try the following commands in a directory where the output names are unused.
-
-```sh
-./build/arwpack pack input.ARW shot.arwp
-./build/arwpack verify shot.arwp input.ARW
-./build/arwpack unpack shot.arwp recovered.ARW
+./build/arwpack input.ARW
+./build/arwpack verify input.arwp input.ARW
+./build/arwpack unpack input.arwp recovered.ARW
 cmp input.ARW recovered.ARW
 ```
 
-For a supported ARW2 strip, use the same commands with `.arw2p`.
-
-```sh
-./build/arwpack pack input.ARW shot.arw2p
-./build/arwpack verify shot.arw2p input.ARW
-./build/arwpack unpack shot.arw2p recovered.ARW
-```
+To choose another destination, use `./build/arwpack input.ARW shot.arwp`. The explicit `pack` command accepts the same arguments. Version 1.2 and later identify the encoding from the header. Existing `.arw2p` archives still open directly. An explicit `.arw2p` destination remains available for ARW2 scripts. Older readers may need an `.arw2p` copy for ARW2P streams.
 
 - `verify` without an original reconstructs the file in memory and checks its stored SHA-256. Supplying the original adds a full byte comparison.
 - `pack` and `dng` check the round trip before creating an output. If the result is equal in size or larger, the program leaves the destination absent.
 - A result is written to a temporary file, read back, then installed with a hard link. Use a local filesystem that supports hard links. Existing paths are never overwritten.
 - `--max` at the end of a lossless L packing or test command spends more time compressing embedded previews.
 - The input limit is 128 MiB. Layout checks are strict. A matching extension by itself does not establish compatibility.
+
+## View the embedded JPEG
+
+```sh
+./build/arwpack preview input.arwp - | display jpg:-
+```
+
+The example pipes the camera JPEG to ImageMagick's `display`. The JPEG stream includes orientation when needed. Preview extraction skips sensor recovery and works with legacy `.arw2p` files as well. Run `verify` to check the complete archive.
 
 ## Optional DNG path
 
