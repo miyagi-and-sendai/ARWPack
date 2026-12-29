@@ -4,7 +4,7 @@
 
 소니 ARW를 더 작게 보관하고, 필요할 때 원래 파일을 그대로 복원합니다. 촬영 방식을 자동으로 인식해 두 방식 모두 `.arwp`로 저장합니다.
 
-**사진 19,969장 실측**에서 원본 606.17 GB가 458.70 GB로 줄어 **24.33%**를 절약했습니다. [한글 설명에서 모델별 결과와 사용법 보기 →](README.ko.md)
+**사진 19,969장 실측**에서 원본 606.17 GB가 458.70 GB로 **24.33%** 줄었습니다. [한글 설명에서 모델별 결과와 사용법 보기 →](README.ko.md)
 
 ```sh
 ./build/arwpack input.ARW
@@ -18,7 +18,7 @@ Reversible storage for supported Sony ARWs. Both camera layouts use the same `.a
 
 The verified archives used **458.70 GB** for **606.17 GB** of ARW files, saving **147.47 GB (24.33%)**.
 
-![File size reduction for 19,969 photographs by camera and recording mode](docs/savings.svg)
+![File size reduction for 19,969 photographs by camera and recording mode](docs/savings-19969.svg)
 
 Each bin spans two percentage points. Dashed lines show the percentage of bytes saved in each group.
 
