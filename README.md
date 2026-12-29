@@ -4,7 +4,7 @@
 
 소니 ARW를 더 작게 보관하고, 필요할 때 원래 파일을 그대로 복원합니다. 촬영 방식을 자동으로 인식해 두 방식 모두 `.arwp`로 저장합니다.
 
-**사진 7,480장 실측**에서 원본 295.41 GB가 218.89 GB로 줄어 **25.90%**를 절약했습니다. [한글 설명에서 모델별 결과와 사용법 보기 →](README.ko.md)
+**사진 19,835장 실측**에서 원본 601.37 GB가 454.96 GB로 줄어 **24.35%**를 절약했습니다. [한글 설명에서 모델별 결과와 사용법 보기 →](README.ko.md)
 
 ```sh
 ./build/arwpack input.ARW
@@ -14,20 +14,24 @@
 
 Reversible storage for supported Sony ARWs. Both camera layouts use the same `.arwp` extension. The original file, embedded previews and metadata can be recovered byte for byte.
 
-## Compression on 7,480 real photographs
+## Compression on 19,835 real photographs
 
-The verified archives used **218.89 GB** for **295.41 GB** of ARW files, saving **76.52 GB (25.90%)**.
+The verified archives used **454.96 GB** for **601.37 GB** of ARW files, saving **146.41 GB (24.35%)**.
+
+![Bytes saved by camera and distribution of savings per photo (19,835)](docs/savings.svg)
+
+Each bin spans two percentage points. Dashed lines mark the total space saved per camera.
 
 | Camera · mode | Files | ARW → archive (GB) | Bytes saved | Median per file | P10–P90 |
 |:--|--:|--:|--:|--:|--:|
 | α7C II · Lossless L | 6,324 | 267.90 → 196.62 | 26.61% | 26.58% | 17.50–34.45% |
-| α6400 · ARW2 | 831 | 20.72 → 16.77 | 19.06% | 15.39% | 8.90–33.29% |
-| RX100 VII · ARW2 | 325 | 6.79 → 5.50 | 18.94% | 21.21% | 8.71–28.16% |
-| **Total** | **7,480** | **295.41 → 218.89** | **25.90%** | **25.79%** | **16.56–34.07%** |
+| α6400 · ARW2 | 12,548 | 313.35 → 242.17 | 22.71% | 22.21% | 10.12–35.58% |
+| RX100 VII · ARW2 | 963 | 20.12 → 16.17 | 19.64% | 21.66% | 9.11–27.97% |
+| **Total** | **19,835** | **601.37 → 454.96** | **24.35%** | **23.76%** | **11.05–34.98%** |
 
-This sample covers successfully verified archives and contains mostly Lossless L images. It excludes other recording modes and unsupported files.
+Of 19,953 distinct ARWs evaluated, 118 used unsupported layouts. Counting those at their original size gives **24.19%** overall savings (605.17 GB → 458.76 GB). One ARW with a prior read warning and all DNGs were excluded before testing.
 
-Each source SHA-256 counts once. Recovery checks compared the original length and SHA-256. Bytes saved = 100 × (1 − total archive bytes / total ARW bytes). The median and central 80% range use individual percentage savings with linear interpolation. GB means 10⁹ bytes. Content, settings and embedded JPEGs affect the result.
+Each source SHA-256 counts once. Recovery checks compared the original length and SHA-256. The measurements combine 7,480 previously verified archives with additional in-memory round trips at default settings. Bytes saved = 100 × (1 − total archive bytes / total ARW bytes). The median and central 80% range use individual percentage savings with linear interpolation. GB means 10⁹ bytes. Content, settings and embedded JPEGs affect the result.
 
 ## English guide
 
