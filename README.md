@@ -4,7 +4,7 @@
 
 소니 ARW를 더 작게 보관하고, 필요할 때 원래 파일을 그대로 복원합니다. 촬영 방식을 자동으로 인식해 두 방식 모두 `.arwp`로 저장합니다.
 
-**사진 19,835장 실측**에서 원본 601.37 GB가 454.96 GB로 줄어 **24.35%**를 절약했습니다. [한글 설명에서 모델별 결과와 사용법 보기 →](README.ko.md)
+**사진 19,969장 실측**에서 원본 606.17 GB가 458.70 GB로 줄어 **24.33%**를 절약했습니다. [한글 설명에서 모델별 결과와 사용법 보기 →](README.ko.md)
 
 ```sh
 ./build/arwpack input.ARW
@@ -14,24 +14,27 @@
 
 Reversible storage for supported Sony ARWs. Both camera layouts use the same `.arwp` extension. The original file, embedded previews and metadata can be recovered byte for byte.
 
-## Compression on 19,835 real photographs
+## Compression on 19,969 real photographs
 
-The verified archives used **454.96 GB** for **601.37 GB** of ARW files, saving **146.41 GB (24.35%)**.
+The verified archives used **458.70 GB** for **606.17 GB** of ARW files, saving **147.47 GB (24.33%)**.
 
-![Bytes saved by camera and distribution of savings per photo (19,835)](docs/savings.svg)
+![File size reduction for 19,969 photographs by camera and recording mode](docs/savings.svg)
 
-Each bin spans two percentage points. Dashed lines mark the total space saved per camera.
+Each bin spans two percentage points. Dashed lines show the percentage of bytes saved in each group.
 
 | Camera · mode | Files | ARW → archive (GB) | Bytes saved | Median per file | P10–P90 |
 |:--|--:|--:|--:|--:|--:|
 | α7C II · Lossless L | 6,324 | 267.90 → 196.62 | 26.61% | 26.58% | 17.50–34.45% |
+| α7C II · ARW2 | 134 | 4.80 → 3.74 | 22.03% | 22.89% | 7.94–31.79% |
 | α6400 · ARW2 | 12,548 | 313.35 → 242.17 | 22.71% | 22.21% | 10.12–35.58% |
 | RX100 VII · ARW2 | 963 | 20.12 → 16.17 | 19.64% | 21.66% | 9.11–27.97% |
-| **Total** | **19,835** | **601.37 → 454.96** | **24.35%** | **23.76%** | **11.05–34.98%** |
+| **Total** | **19,969** | **606.17 → 458.70** | **24.33%** | **23.75%** | **11.02–34.96%** |
 
-Of 19,953 distinct ARWs evaluated, 118 used layouts unsupported at the time of the benchmark. Counting those at their original size gives **24.19%** overall savings (605.17 GB → 458.76 GB). One ARW with a prior read warning and all DNGs were excluded before testing.
+**α7C II Compressed RAW (ARW2).** All 134 files were packed with ARWPack 1.3.1, restored to disk and compared byte for byte with the originals. Total savings were 18.59% for the 85 14-bit files and 28.18% for the 49 12-bit files. The samples do not isolate the effect of bit depth from scene content and camera settings.
 
-Each source SHA-256 counts once. Recovery checks compared the original length and SHA-256. The measurements combine 7,480 previously verified archives with additional in-memory round trips at default settings. Bytes saved = 100 × (1 − total archive bytes / total ARW bytes). The median and central 80% range use individual percentage savings with linear interpolation. GB means 10⁹ bytes. Content, settings and embedded JPEGs affect the result.
+The 19,835 earlier measurements (7,480 verified archives and 12,355 in-memory round trips at default settings) are combined with 134 new files. Each source SHA-256 counts once. Recovery checks compared the original length and SHA-256. Bytes saved = 100 × (1 − total archive bytes / total ARW bytes). The median and the 10th and 90th percentiles use per-file savings with linear interpolation. GB means 10⁹ bytes.
+
+Of 20,087 distinct ARWs evaluated, 118 had unsupported layouts in the earlier run and were not retested. Counting them at their original size gives **24.18%** overall savings (609.97 GB → 462.50 GB). One ARW with a prior read warning and all DNGs were excluded before testing.
 
 ## English guide
 
@@ -43,7 +46,7 @@ Run `./build/arwpack input.ARW` after building. It writes `input.arwp` beside th
 | Sony ARW2, supported 12- or 14-bit strip layouts | `.arwp` | Restore the camera's original packed bits |
 | The supported α7C II lossless layout with LibRaw enabled | `.dng` | Edit a separate copy or keep edits in a sidecar |
 
-For **α7C II Compressed RAW** (7040 × 4688, 14-bit ARW2), use ARWPack **1.3 or later** to pack, preview and restore. Earlier versions reject this layout. The archive format is unchanged. Run `./build/arwpack test input.ARW` to measure savings without writing a file.
+For **α7C II Compressed RAW** (7040 × 4688), packing, preview and recovery require **1.3.0 or later** for 14-bit files and **1.3.1 or later** for 12-bit files. The archive format is unchanged. Run `./build/arwpack test input.ARW` to measure savings without writing a file.
 
 **Keep a separate original backup.** This is an experimental archive format. ARW2P preserves every byte the camera recorded. It cannot recover information discarded by the camera's own lossy encoding. Recovery covers file contents. File names, permissions, timestamps, catalogs and external sidecars need separate backups.
 

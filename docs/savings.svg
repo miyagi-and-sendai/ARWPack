@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="862" height="472" viewBox="0 0 862 472" role="img" aria-labelledby="title desc">
-<title id="title">Distribution of file size reduction by camera</title>
-<desc id="desc">Each bin spans two percentage points. Dashes show the total saving for each camera. α7C II · Lossless L 26.61%, α6400 · ARW2 22.71%, RX100 VII · ARW2 19.64%</desc>
-<rect width="862" height="472" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="862" height="611" viewBox="0 0 862 611" role="img" aria-labelledby="title desc">
+<title id="title">File size reduction by camera and recording mode</title>
+<desc id="desc">Each bin spans two percentage points. Dashed lines show the percentage of bytes saved in each group. α7C II · Lossless L 26.61%, α7C II · ARW2 22.03%, α6400 · ARW2 22.71%, RX100 VII · ARW2 19.64%</desc>
+<rect width="862" height="611" fill="white"/>
 <g font-family="Arial, Helvetica, 'Noto Sans CJK KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" font-size="16" fill="#1C2025">
-<text x="21.0" y="216.0" text-anchor="middle" font-size="18" fill="#1C2025" transform="rotate(-90 21.0 216.0)">Share of files (%)</text>
+<text x="21.0" y="287.0" text-anchor="middle" font-size="18" fill="#1C2025" transform="rotate(-90 21.0 287.0)">Share of files (%)</text>
 <text x="65.0" y="139.0" text-anchor="end" font-size="15" fill="#505861">0</text>
 <path d="M72.00 134.00 L76.00 134.00" fill="none" stroke="#505861"/>
 <text x="65.0" y="83.5" text-anchor="end" font-size="15" fill="#505861">10</text>
@@ -36,7 +36,7 @@
 <text x="65.0" y="167.0" text-anchor="end" font-size="15" fill="#505861">20</text>
 <path d="M76.00 162.00 L832.00 162.00" fill="none" stroke="#DADEE3"/>
 <path d="M72.00 162.00 L76.00 162.00" fill="none" stroke="#505861"/>
-<path d="M76 273 V273.00H94.90V273.00H113.80V273.00H132.70V269.42H151.60V224.70H170.50V221.25H189.40V224.39H208.30V229.52H227.20V241.46H246.10V250.00H265.00V248.32H283.90V244.34H302.80V244.47H321.70V241.07H340.60V234.92H359.50V230.32H378.40V238.10H397.30V248.10H416.20V254.69H435.10V261.85H454.00V266.85H472.90V268.31H491.80V270.04H510.70V271.45H529.60V272.29H548.50V272.56H567.40V272.82H586.30V272.65H605.20V272.65H624.10V272.60H643.00V272.87H661.90V272.87H680.80V271.32H699.70V272.96H718.60V272.96H737.50V272.29H756.40V272.91H775.30V272.69H794.20V273.00H813.10V273.00H832.00V273" fill="#D0E1EB" stroke="#235476" stroke-width="1.6" stroke-linejoin="miter"/>
+<path d="M76 273 V273.00H94.90V273.00H113.80V273.00H132.70V210.87H151.60V223.30H170.50V273.00H189.40V268.86H208.30V244.01H227.20V256.43H246.10V252.29H265.00V210.87H283.90V206.73H302.80V244.01H321.70V248.15H340.60V210.87H359.50V198.45H378.40V239.87H397.30V264.72H416.20V273.00H435.10V273.00H454.00V264.72H472.90V273.00H491.80V273.00H510.70V273.00H529.60V273.00H548.50V273.00H567.40V273.00H586.30V273.00H605.20V273.00H624.10V268.86H643.00V273.00H661.90V273.00H680.80V273.00H699.70V273.00H718.60V273.00H737.50V273.00H756.40V273.00H775.30V273.00H794.20V273.00H813.10V273.00H832.00V273" fill="#D0E1EB" stroke="#235476" stroke-width="1.6" stroke-linejoin="miter"/>
 <path d="M76.00 162.00 L76.00 273.00" fill="none" stroke="#505861"/>
 <path d="M76.00 273.00 L832.00 273.00" fill="none" stroke="#505861"/>
 <path d="M76.00 273.00 L76.00 277.00" fill="none" stroke="#505861"/>
@@ -48,10 +48,10 @@
 <path d="M643.00 273.00 L643.00 277.00" fill="none" stroke="#505861"/>
 <path d="M737.50 273.00 L737.50 277.00" fill="none" stroke="#505861"/>
 <path d="M832.00 273.00 L832.00 277.00" fill="none" stroke="#505861"/>
-<path d="M290.65 164.00 L290.65 273.00" fill="none" stroke="#1C2025" stroke-dasharray="5 4" stroke-width="1.5"/>
-<text x="298.7" y="178.0" text-anchor="start" font-size="16" fill="#1C2025">22.71%</text>
-<text x="822.0" y="186.0" text-anchor="end" font-size="18" fill="#1C2025">α6400 / ARW2</text>
-<text x="822.0" y="210.0" text-anchor="end" font-size="16" fill="#505861">n = 12,548</text>
+<path d="M284.21 164.00 L284.21 273.00" fill="none" stroke="#1C2025" stroke-dasharray="5 4" stroke-width="1.5"/>
+<text x="292.2" y="178.0" text-anchor="start" font-size="16" fill="#1C2025">22.03%</text>
+<text x="822.0" y="186.0" text-anchor="end" font-size="18" fill="#1C2025">α7C II / ARW2</text>
+<text x="822.0" y="210.0" text-anchor="end" font-size="16" fill="#505861">n = 134</text>
 <text x="65.0" y="417.0" text-anchor="end" font-size="15" fill="#505861">0</text>
 <path d="M72.00 412.00 L76.00 412.00" fill="none" stroke="#505861"/>
 <text x="65.0" y="361.5" text-anchor="end" font-size="15" fill="#505861">10</text>
@@ -60,31 +60,55 @@
 <text x="65.0" y="306.0" text-anchor="end" font-size="15" fill="#505861">20</text>
 <path d="M76.00 301.00 L832.00 301.00" fill="none" stroke="#DADEE3"/>
 <path d="M72.00 301.00 L76.00 301.00" fill="none" stroke="#505861"/>
-<path d="M76 412 V412.00H94.90V412.00H113.80V412.00H132.70V399.32H151.60V334.20H170.50V373.39H189.40V384.91H208.30V382.61H227.20V388.37H246.10V376.27H265.00V363.59H283.90V328.43H302.80V334.20H321.70V367.05H340.60V386.07H359.50V395.86H378.40V405.66H397.30V407.39H416.20V411.42H435.10V410.85H454.00V412.00H472.90V411.42H491.80V412.00H510.70V412.00H529.60V412.00H548.50V412.00H567.40V412.00H586.30V412.00H605.20V412.00H624.10V412.00H643.00V412.00H661.90V412.00H680.80V412.00H699.70V412.00H718.60V412.00H737.50V412.00H756.40V412.00H775.30V412.00H794.20V412.00H813.10V412.00H832.00V412" fill="#D0E1EB" stroke="#235476" stroke-width="1.6" stroke-linejoin="miter"/>
+<path d="M76 412 V412.00H94.90V412.00H113.80V412.00H132.70V408.42H151.60V363.70H170.50V360.25H189.40V363.39H208.30V368.52H227.20V380.46H246.10V389.00H265.00V387.32H283.90V383.34H302.80V383.47H321.70V380.07H340.60V373.92H359.50V369.32H378.40V377.10H397.30V387.10H416.20V393.69H435.10V400.85H454.00V405.85H472.90V407.31H491.80V409.04H510.70V410.45H529.60V411.29H548.50V411.56H567.40V411.82H586.30V411.65H605.20V411.65H624.10V411.60H643.00V411.87H661.90V411.87H680.80V410.32H699.70V411.96H718.60V411.96H737.50V411.29H756.40V411.91H775.30V411.69H794.20V412.00H813.10V412.00H832.00V412" fill="#D0E1EB" stroke="#235476" stroke-width="1.6" stroke-linejoin="miter"/>
 <path d="M76.00 301.00 L76.00 412.00" fill="none" stroke="#505861"/>
 <path d="M76.00 412.00 L832.00 412.00" fill="none" stroke="#505861"/>
 <path d="M76.00 412.00 L76.00 416.00" fill="none" stroke="#505861"/>
-<text x="76.0" y="436.0" text-anchor="middle" font-size="16" fill="#505861">0</text>
 <path d="M170.50 412.00 L170.50 416.00" fill="none" stroke="#505861"/>
-<text x="170.5" y="436.0" text-anchor="middle" font-size="16" fill="#505861">10</text>
 <path d="M265.00 412.00 L265.00 416.00" fill="none" stroke="#505861"/>
-<text x="265.0" y="436.0" text-anchor="middle" font-size="16" fill="#505861">20</text>
 <path d="M359.50 412.00 L359.50 416.00" fill="none" stroke="#505861"/>
-<text x="359.5" y="436.0" text-anchor="middle" font-size="16" fill="#505861">30</text>
 <path d="M454.00 412.00 L454.00 416.00" fill="none" stroke="#505861"/>
-<text x="454.0" y="436.0" text-anchor="middle" font-size="16" fill="#505861">40</text>
 <path d="M548.50 412.00 L548.50 416.00" fill="none" stroke="#505861"/>
-<text x="548.5" y="436.0" text-anchor="middle" font-size="16" fill="#505861">50</text>
 <path d="M643.00 412.00 L643.00 416.00" fill="none" stroke="#505861"/>
-<text x="643.0" y="436.0" text-anchor="middle" font-size="16" fill="#505861">60</text>
 <path d="M737.50 412.00 L737.50 416.00" fill="none" stroke="#505861"/>
-<text x="737.5" y="436.0" text-anchor="middle" font-size="16" fill="#505861">70</text>
 <path d="M832.00 412.00 L832.00 416.00" fill="none" stroke="#505861"/>
-<text x="832.0" y="436.0" text-anchor="middle" font-size="16" fill="#505861">80</text>
-<path d="M261.57 303.00 L261.57 412.00" fill="none" stroke="#1C2025" stroke-dasharray="5 4" stroke-width="1.5"/>
-<text x="269.6" y="317.0" text-anchor="start" font-size="16" fill="#1C2025">19.64%</text>
-<text x="822.0" y="325.0" text-anchor="end" font-size="18" fill="#1C2025">RX100 VII / ARW2</text>
-<text x="822.0" y="349.0" text-anchor="end" font-size="16" fill="#505861">n = 963</text>
-<text x="454.0" y="463.0" text-anchor="middle" font-size="18" fill="#1C2025">File size reduction (%)</text>
+<path d="M290.65 303.00 L290.65 412.00" fill="none" stroke="#1C2025" stroke-dasharray="5 4" stroke-width="1.5"/>
+<text x="298.7" y="317.0" text-anchor="start" font-size="16" fill="#1C2025">22.71%</text>
+<text x="822.0" y="325.0" text-anchor="end" font-size="18" fill="#1C2025">α6400 / ARW2</text>
+<text x="822.0" y="349.0" text-anchor="end" font-size="16" fill="#505861">n = 12,548</text>
+<text x="65.0" y="556.0" text-anchor="end" font-size="15" fill="#505861">0</text>
+<path d="M72.00 551.00 L76.00 551.00" fill="none" stroke="#505861"/>
+<text x="65.0" y="500.5" text-anchor="end" font-size="15" fill="#505861">10</text>
+<path d="M76.00 495.50 L832.00 495.50" fill="none" stroke="#DADEE3"/>
+<path d="M72.00 495.50 L76.00 495.50" fill="none" stroke="#505861"/>
+<text x="65.0" y="445.0" text-anchor="end" font-size="15" fill="#505861">20</text>
+<path d="M76.00 440.00 L832.00 440.00" fill="none" stroke="#DADEE3"/>
+<path d="M72.00 440.00 L76.00 440.00" fill="none" stroke="#505861"/>
+<path d="M76 551 V551.00H94.90V551.00H113.80V551.00H132.70V538.32H151.60V473.20H170.50V512.39H189.40V523.91H208.30V521.61H227.20V527.37H246.10V515.27H265.00V502.59H283.90V467.43H302.80V473.20H321.70V506.05H340.60V525.07H359.50V534.86H378.40V544.66H397.30V546.39H416.20V550.42H435.10V549.85H454.00V551.00H472.90V550.42H491.80V551.00H510.70V551.00H529.60V551.00H548.50V551.00H567.40V551.00H586.30V551.00H605.20V551.00H624.10V551.00H643.00V551.00H661.90V551.00H680.80V551.00H699.70V551.00H718.60V551.00H737.50V551.00H756.40V551.00H775.30V551.00H794.20V551.00H813.10V551.00H832.00V551" fill="#D0E1EB" stroke="#235476" stroke-width="1.6" stroke-linejoin="miter"/>
+<path d="M76.00 440.00 L76.00 551.00" fill="none" stroke="#505861"/>
+<path d="M76.00 551.00 L832.00 551.00" fill="none" stroke="#505861"/>
+<path d="M76.00 551.00 L76.00 555.00" fill="none" stroke="#505861"/>
+<text x="76.0" y="575.0" text-anchor="middle" font-size="16" fill="#505861">0</text>
+<path d="M170.50 551.00 L170.50 555.00" fill="none" stroke="#505861"/>
+<text x="170.5" y="575.0" text-anchor="middle" font-size="16" fill="#505861">10</text>
+<path d="M265.00 551.00 L265.00 555.00" fill="none" stroke="#505861"/>
+<text x="265.0" y="575.0" text-anchor="middle" font-size="16" fill="#505861">20</text>
+<path d="M359.50 551.00 L359.50 555.00" fill="none" stroke="#505861"/>
+<text x="359.5" y="575.0" text-anchor="middle" font-size="16" fill="#505861">30</text>
+<path d="M454.00 551.00 L454.00 555.00" fill="none" stroke="#505861"/>
+<text x="454.0" y="575.0" text-anchor="middle" font-size="16" fill="#505861">40</text>
+<path d="M548.50 551.00 L548.50 555.00" fill="none" stroke="#505861"/>
+<text x="548.5" y="575.0" text-anchor="middle" font-size="16" fill="#505861">50</text>
+<path d="M643.00 551.00 L643.00 555.00" fill="none" stroke="#505861"/>
+<text x="643.0" y="575.0" text-anchor="middle" font-size="16" fill="#505861">60</text>
+<path d="M737.50 551.00 L737.50 555.00" fill="none" stroke="#505861"/>
+<text x="737.5" y="575.0" text-anchor="middle" font-size="16" fill="#505861">70</text>
+<path d="M832.00 551.00 L832.00 555.00" fill="none" stroke="#505861"/>
+<text x="832.0" y="575.0" text-anchor="middle" font-size="16" fill="#505861">80</text>
+<path d="M261.57 442.00 L261.57 551.00" fill="none" stroke="#1C2025" stroke-dasharray="5 4" stroke-width="1.5"/>
+<text x="269.6" y="456.0" text-anchor="start" font-size="16" fill="#1C2025">19.64%</text>
+<text x="822.0" y="464.0" text-anchor="end" font-size="18" fill="#1C2025">RX100 VII / ARW2</text>
+<text x="822.0" y="488.0" text-anchor="end" font-size="16" fill="#505861">n = 963</text>
+<text x="454.0" y="602.0" text-anchor="middle" font-size="18" fill="#1C2025">File size reduction (%)</text>
 </g>
 </svg>
