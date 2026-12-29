@@ -84,6 +84,8 @@ cmp "사진.ARW" "복원.ARW"
 
 ## 내장 JPEG 미리보기
 
+[Linux용 Dolphin 썸네일과 뷰어 설치법](linux/README.md#한국어)
+
 ```sh
 ./build/arwpack preview "사진.arwp" - | display jpg:-
 ```

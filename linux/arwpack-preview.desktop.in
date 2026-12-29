@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=ARWPack Preview
+Name[ko]=ARWPack 미리보기
+Icon=image-x-generic
+MimeType=image/x-arwpack;
+NoDisplay=true
+Terminal=false
+Exec="@PREVIEW@" %f

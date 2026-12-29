@@ -1,0 +1,4 @@
+[Thumbnailer Entry]
+TryExec=@PREVIEW@
+Exec="@PREVIEW@" --thumbnail %s %i %o
+MimeType=image/x-arwpack;

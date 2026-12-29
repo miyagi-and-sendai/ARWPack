@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="image/x-arwpack">
+    <comment>ARWPack archive</comment>
+    <comment xml:lang="ko">ARWPack 압축 사진</comment>
+    <generic-icon name="image-x-generic"/>
+    <glob pattern="*.arwp"/>
+    <glob pattern="*.arw2p"/>
+    <magic priority="60">
+      <match type="string" value="ARWPACK\x1a" offset="0"/>
+      <match type="string" value="ARW2P\x01\x0d\x0a" offset="0"/>
+    </magic>
+  </mime-type>
+</mime-info>

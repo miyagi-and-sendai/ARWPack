@@ -94,6 +94,8 @@ To choose another destination, use `./build/arwpack input.ARW shot.arwp`. The ex
 
 ## View the embedded JPEG
 
+[Install the Dolphin thumbnailer and Qt viewer on Linux](linux/README.md)
+
 ```sh
 ./build/arwpack preview input.arwp - | display jpg:-
 ```

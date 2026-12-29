@@ -1,5 +1,6 @@
 """Synthetic ARW2 strips for all three supported layouts, without a camera."""
 from hashlib import sha256
+from os import environ
 from pathlib import Path
 from struct import pack, pack_into
 from tempfile import TemporaryDirectory
@@ -40,6 +41,22 @@ def block(seed):
             offset += 7
     require(offset == 128, 'block layout')
     return data.to_bytes(16, 'little')
+
+
+def check_thumbnail(viewer, archive):
+    png = archive.with_name('preview test.png')
+    cmd = (viewer, '--thumbnail', '128', archive, png)
+    # KIO provides an empty temporary file. Do not overwrite other contents.
+    png.touch()
+    run(*cmd)
+    result = png.read_bytes()
+    require(result.startswith(b'\x89PNG\r\n\x1a\n') and result[16:24] == pack('>II', 8, 8),
+            'missing 8x8 thumbnail')
+    run(*cmd, ok=False)
+    require(png.read_bytes() == result, 'existing thumbnail was replaced')
+    png.unlink()
+    run(viewer, '--thumbnail', '0', archive, png, ok=False)
+    require(not png.exists(), 'invalid thumbnail created output')
 
 
 def tiny_jpeg():
@@ -98,6 +115,9 @@ def check_case(folder, shape, deep=False):
                 'preview orientation')
         jpeg = jpeg[:2] + jpeg[38:]
     require(jpeg == tiny_jpeg(), 'changed camera JPEG')
+    if deep and (viewer := environ.get('ARWPACK_TEST_PREVIEW')):
+        check_thumbnail(viewer, automatic)
+        check_thumbnail(viewer, out)
     run(tool, 'verify', automatic, src)
     run(tool, src, ok=False)
     require(automatic.read_bytes() == encoded, 'auto output modified')

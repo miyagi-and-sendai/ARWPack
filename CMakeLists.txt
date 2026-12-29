@@ -27,6 +27,11 @@ if(ARWPACK_DNG)
   target_link_libraries(arwpack PRIVATE PkgConfig::LIBRAW)
 endif()
 
+option(ARWPACK_LINUX_PREVIEW "Build the Qt 6 viewer and Linux thumbnailer" OFF)
+if(ARWPACK_LINUX_PREVIEW)
+  add_subdirectory(linux)
+endif()
+
 include(CTest)
 if(BUILD_TESTING)
   find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
@@ -38,6 +43,10 @@ if(BUILD_TESTING)
   add_test(NAME compressed_strips COMMAND ${Python3_EXECUTABLE} -IB
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_arw2p.py $<TARGET_FILE:arwpack>
     ${CMAKE_CURRENT_SOURCE_DIR}/tools/arw2ref.py)
+  if(ARWPACK_LINUX_PREVIEW)
+    set_tests_properties(compressed_strips PROPERTIES
+      ENVIRONMENT "ARWPACK_TEST_PREVIEW=$<TARGET_FILE:arwpack-preview>")
+  endif()
   set_tests_properties(lossless_tiles compressed_strips PROPERTIES TIMEOUT 600)
 endif()
 install(TARGETS arwpack RUNTIME DESTINATION bin)
